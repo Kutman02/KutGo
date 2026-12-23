@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/Button';
+import { buttonClasses } from '@/components/ui/buttonStyles';
 import { EmptyState } from '@/components/ui/EmptyState';
 
 export default function NotFoundPage() {
@@ -9,10 +9,8 @@ export default function NotFoundPage() {
       title="Страница не найдена"
       text="Возможно, она была удалена или вы перешли по неверной ссылке"
       action={
-        <Link to="/">
-          <Button size="lg" tabIndex={-1}>
-            Вернуться в меню
-          </Button>
+        <Link to="/" className={buttonClasses({ size: 'lg' })}>
+          Вернуться в меню
         </Link>
       }
     />

@@ -10,27 +10,25 @@ interface CartTotalsProps {
 export function CartTotals({ totals, currency, showDelivery }: CartTotalsProps) {
   const money = (n: number) => formatPrice(n, currency);
   return (
-    <dl className="flex flex-col gap-2 text-sm">
+    <dl className="flex flex-col gap-2 text-[15px]">
       <div className="flex justify-between">
-        <dt className="text-muted">Товары</dt>
+        <dt className="text-muted">Блюда</dt>
         <dd className="font-semibold">{money(totals.subtotal)}</dd>
       </div>
       {showDelivery && (
         <div className="flex justify-between">
           <dt className="text-muted">Доставка</dt>
-          <dd className="font-semibold">
-            {totals.deliveryFee > 0 ? money(totals.deliveryFee) : <span className="text-emerald-600 dark:text-emerald-400">Бесплатно</span>}
-          </dd>
+          <dd className="font-semibold">{totals.deliveryFee > 0 ? money(totals.deliveryFee) : 'бесплатно'}</dd>
         </div>
       )}
       {showDelivery && totals.missingForFreeDelivery > 0 && (
-        <p className="rounded-xl bg-surface-2 px-3 py-2 text-xs text-muted">
-          Добавьте ещё на <b className="text-ink">{money(totals.missingForFreeDelivery)}</b> — доставка будет бесплатной
+        <p className="text-[13px] text-muted">
+          Ещё {money(totals.missingForFreeDelivery)} до бесплатной доставки
         </p>
       )}
-      <div className="mt-1 flex items-baseline justify-between border-t border-line pt-3">
-        <dt className="text-base font-bold">Итого</dt>
-        <dd className="font-display text-xl font-semibold">{money(totals.total)}</dd>
+      <div className="mt-2 flex items-baseline justify-between border-t border-dashed border-line pt-3">
+        <dt className="font-bold">Итого</dt>
+        <dd className="text-2xl font-extrabold tabular-nums">{money(totals.total)}</dd>
       </div>
     </dl>
   );

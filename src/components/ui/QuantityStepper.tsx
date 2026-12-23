@@ -7,38 +7,43 @@ interface QuantityStepperProps {
   min?: number;
   max?: number;
   size?: 'sm' | 'md';
+  /** brand — заметный (поверх фото), neutral — спокойный (в списках) */
+  tone?: 'neutral' | 'brand';
   className?: string;
 }
 
-export function QuantityStepper({ value, onChange, min = 0, max = 99, size = 'md', className }: QuantityStepperProps) {
+export function QuantityStepper({
+  value,
+  onChange,
+  min = 0,
+  max = 99,
+  size = 'md',
+  tone = 'neutral',
+  className,
+}: QuantityStepperProps) {
   const btn = cn(
     'flex items-center justify-center rounded-full transition active:scale-90 disabled:opacity-35',
-    size === 'sm' ? 'h-8 w-8' : 'h-10 w-10',
+    size === 'sm' ? 'h-8 w-8' : 'h-11 w-11',
+    tone === 'brand' ? 'hover:bg-black/10' : 'hover:bg-surface',
   );
   return (
     <div
-      className={cn('inline-flex items-center rounded-full bg-surface-2 p-1', className)}
+      className={cn(
+        'inline-flex items-center rounded-full p-0.5',
+        tone === 'brand' ? 'bg-brand text-brand-ink shadow-float' : 'bg-surface-2',
+        className,
+      )}
       onClick={(e) => e.stopPropagation()}>
-      <button
-        type="button"
-        aria-label="Уменьшить"
-        className={cn(btn, 'hover:bg-surface')}
-        onClick={() => onChange(value - 1)}
-        disabled={value <= min}>
-        <Minus size={size === 'sm' ? 15 : 17} strokeWidth={2.5} />
+      <button type="button" aria-label="Уменьшить" className={btn} onClick={() => onChange(value - 1)} disabled={value <= min}>
+        <Minus size={size === 'sm' ? 15 : 18} strokeWidth={2.75} />
       </button>
       <span
         key={value}
-        className={cn('animate-pop text-center font-bold tabular-nums', size === 'sm' ? 'w-7 text-sm' : 'w-9')}>
+        className={cn('animate-bump text-center font-extrabold tabular-nums', size === 'sm' ? 'w-6 text-sm' : 'w-8 text-base')}>
         {value}
       </span>
-      <button
-        type="button"
-        aria-label="Увеличить"
-        className={cn(btn, 'hover:bg-surface')}
-        onClick={() => onChange(value + 1)}
-        disabled={value >= max}>
-        <Plus size={size === 'sm' ? 15 : 17} strokeWidth={2.5} />
+      <button type="button" aria-label="Увеличить" className={btn} onClick={() => onChange(value + 1)} disabled={value >= max}>
+        <Plus size={size === 'sm' ? 15 : 18} strokeWidth={2.75} />
       </button>
     </div>
   );

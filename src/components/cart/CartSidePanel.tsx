@@ -1,29 +1,27 @@
 import { Link } from 'react-router-dom';
-import { ShoppingBag } from 'lucide-react';
 import { useCart } from '@/hooks/useCart';
 import { useRestaurant } from '@/hooks/useRestaurant';
-import { calcTotals } from '@/services/pricing';
+import { useOrderState } from '@/hooks/useOrderState';
 import { formatPrice } from '@/lib/format';
-import { Button } from '@/components/ui/Button';
+import { buttonClasses } from '@/components/ui/buttonStyles';
 import { CartLineItem } from './CartLineItem';
 
-/** Корзина сбоку от меню (только на широких экранах). */
+/** Колонка заказа справа от меню (широкие экраны). */
 export function CartSidePanel() {
   const cart = useCart();
   const { order } = useRestaurant();
-  const totals = calcTotals(cart.subtotal, order, order.deliveryEnabled ? 'delivery' : 'pickup');
+  const { blockers } = useOrderState(order.deliveryEnabled ? 'delivery' : 'pickup');
+  const minOrder = blockers.find((b) => b.kind === 'minOrder');
 
   return (
-    <aside className="sticky top-[96px] hidden max-h-[calc(100dvh-120px)] w-[360px] shrink-0 flex-col rounded-3xl bg-surface p-5 shadow-soft ring-1 ring-line/60 lg:flex">
-      <h2 className="text-lg font-semibold">Ваш заказ</h2>
+    <aside className="sticky top-6 mt-6 hidden max-h-[calc(100dvh-48px)] w-[340px] shrink-0 flex-col rounded-[28px] bg-surface p-5 xl:flex">
+      <h2 className="text-xl font-extrabold">Ваш заказ</h2>
 
       {cart.isEmpty ? (
-        <div className="flex flex-col items-center py-10 text-center">
-          <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-surface-2 text-muted">
-            <ShoppingBag size={26} />
-          </div>
-          <p className="text-sm font-semibold">Корзина пуста</p>
-          <p className="mt-1 text-xs text-muted">Добавьте блюда из меню</p>
+        <div className="flex flex-1 flex-col items-center justify-center py-12 text-center">
+          <div className="poster text-6xl text-line">0</div>
+          <p className="mt-4 text-sm font-semibold">Пока ничего не выбрано</p>
+          <p className="mt-1 text-[13px] text-muted">Нажмите «Добавить» у любого блюда</p>
         </div>
       ) : (
         <>
@@ -33,16 +31,10 @@ export function CartSidePanel() {
             ))}
           </ul>
           <div className="mt-3 border-t border-line pt-4">
-            {totals.missingForMinOrder > 0 && (
-              <p className="mb-3 rounded-xl bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-400">
-                Минимальный заказ {formatPrice(order.minOrder, order.currency)}. Добавьте ещё на{' '}
-                {formatPrice(totals.missingForMinOrder, order.currency)}
-              </p>
-            )}
-            <Link to="/cart" tabIndex={-1}>
-              <Button block size="lg">
-                Оформить · {formatPrice(cart.subtotal, order.currency)}
-              </Button>
+            {minOrder && <p className="mb-3 text-[13px] text-muted">{minOrder.message}</p>}
+            <Link to="/cart" className={buttonClasses({ size: 'lg', block: true, className: 'justify-between!' })}>
+              <span>Оформить заказ</span>
+              <span>{formatPrice(cart.subtotal, order.currency)}</span>
             </Link>
           </div>
         </>

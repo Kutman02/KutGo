@@ -118,7 +118,7 @@ export function ProductsSection({ draft, update }: AdminDraft) {
                   <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setEditing({ product: p, isNew: false })}>
                     <span className="block truncate font-bold">
                       {p.name}
-                      {p.popular && <span className="ml-2 rounded-full bg-brand/15 px-1.5 py-0.5 text-[10px] font-bold text-brand">ХИТ</span>}
+                      {p.popular && <span className="ml-2 rounded-full bg-brand px-1.5 py-0.5 text-[10px] font-bold text-brand-ink">Хит</span>}
                     </span>
                     <span className="block truncate text-xs text-muted">
                       {cat ? `${cat.emoji} ${cat.name}` : '⚠️ без категории'} · {p.variants.length > 1 ? 'от ' : ''}

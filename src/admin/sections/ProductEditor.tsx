@@ -46,7 +46,7 @@ export function ProductEditor({ product, categories, isNew, onSave, onClose }: P
         <h2 className="font-sans text-xl font-bold">{isNew ? 'Новый товар' : 'Редактирование товара'}</h2>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Input label="Название" required value={p.name} onChange={(e) => set('name', e.target.value)} autoFocus />
+          <Input label="Название" required value={p.name} onChange={(e) => set('name', e.target.value)} data-autofocus />
           <Select
             label="Категория"
             value={p.categoryId}
@@ -113,7 +113,7 @@ export function ProductEditor({ product, categories, isNew, onSave, onClose }: P
 
         <div className="flex flex-col gap-2">
           <Toggle label="В наличии" description="Если выключено — товар виден, но заказать нельзя" checked={p.available} onChange={(v) => set('available', v)} />
-          <Toggle label="Хит продаж" description="Показывать в блоке «Часто заказывают»" checked={p.popular} onChange={(v) => set('popular', v)} />
+          <Toggle label="Хит продаж" description="Рядом с названием появится пометка «хит»" checked={p.popular} onChange={(v) => set('popular', v)} />
         </div>
 
         {error && <p className="text-sm font-medium text-red-500">{error}</p>}

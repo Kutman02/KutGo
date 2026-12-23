@@ -3,7 +3,7 @@ import { Input, Textarea } from '@/components/ui/Field';
 import { AdminCard } from '../components/AdminCard';
 import { ImageField } from '../components/ImageField';
 
-const BRAND_PRESETS = ['#f04e23', '#e11d48', '#ea580c', '#16a34a', '#0891b2', '#2563eb', '#7c3aed', '#1c1917'];
+const BRAND_PRESETS = ['#ffc21a', '#f04e23', '#e11d48', '#ea580c', '#16a34a', '#0891b2', '#2563eb', '#7c3aed', '#1c1917'];
 
 export function GeneralSection({ draft, update }: AdminDraft) {
   if (!draft) return null;

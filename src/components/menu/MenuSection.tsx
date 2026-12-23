@@ -8,16 +8,18 @@ interface MenuSectionProps {
   onOpenProduct: (product: Product) => void;
 }
 
+/** Раздел меню с «афишным» заголовком категории. */
 export function MenuSection({ section, onOpenProduct }: MenuSectionProps) {
   const { category, products } = section;
   return (
-    <section id={sectionId(category.id)} className="scroll-mt-36 lg:scroll-mt-40">
-      <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold sm:text-2xl">
-        <span aria-hidden>{category.emoji}</span>
+    <section id={sectionId(category.id)} className="scroll-mt-28 lg:scroll-mt-24">
+      <h2 className="poster mb-3 flex items-end gap-2.5 text-[28px] sm:mb-5 sm:text-4xl">
         {category.name}
-        <span className="ml-1 text-sm font-sans font-semibold text-muted">{products.length}</span>
+        <span className="mb-0.5 font-sans text-sm font-semibold tracking-normal text-muted" aria-label={`${products.length} позиций`}>
+          {products.length}
+        </span>
       </h2>
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4">
+      <div className="divide-y divide-line rounded-[24px] bg-surface px-4 sm:grid sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8 sm:divide-y-0 sm:rounded-none sm:bg-transparent sm:px-0 md:grid-cols-3">
         {products.map((product) => (
           <ProductCard key={product.id} product={product} fallbackEmoji={category.emoji} onOpen={onOpenProduct} />
         ))}

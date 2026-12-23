@@ -1,23 +1,29 @@
-import { useState, type FormEvent } from 'react';
-import { LocateFixed, Loader2, X } from 'lucide-react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { Clock, LocateFixed, Loader2, X } from 'lucide-react';
 import { useCart } from '@/hooks/useCart';
 import { useRestaurant } from '@/hooks/useRestaurant';
-import { useOpenStatus } from '@/hooks/useOpenStatus';
 import { useCustomerDetails } from '@/hooks/useCustomerDetails';
-import { calcTotals, type FulfillmentType } from '@/services/pricing';
-import { buildMapsUrl, buildOrderMessage, buildWhatsAppUrl } from '@/services/whatsapp';
+import { useOrderState } from '@/hooks/useOrderState';
+import type { FulfillmentType } from '@/services/pricing';
+import { buildMapsUrl, buildOrderMessage, buildWhatsAppUrl, normalizePhone } from '@/services/whatsapp';
 import { formatPrice } from '@/lib/format';
 import { Button } from '@/components/ui/Button';
+import { buttonClasses } from '@/components/ui/buttonStyles';
 import { Input, Textarea } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
 import { CartTotals } from './CartTotals';
 
-type Errors = Partial<Record<'name' | 'address', string>>;
+type FieldName = 'name' | 'phone' | 'address';
+type Errors = Partial<Record<FieldName, string>>;
 
 interface CheckoutFormProps {
   onSent: () => void;
 }
+
+/** Геолокация в браузере работает только по HTTPS (или на localhost). */
+const canUseGeolocation = typeof window !== 'undefined' && window.isSecureContext && 'geolocation' in navigator;
 
 /**
  * Оформление заказа: имя, адрес, способ получения → кнопка «Заказать»
@@ -26,32 +32,35 @@ interface CheckoutFormProps {
 export function CheckoutForm({ onSent }: CheckoutFormProps) {
   const { info, order, contacts } = useRestaurant();
   const cart = useCart();
-  const status = useOpenStatus();
   const { details, update } = useCustomerDetails();
 
   const [fulfillment, setFulfillment] = useState<FulfillmentType>(order.deliveryEnabled ? 'delivery' : 'pickup');
   const [errors, setErrors] = useState<Errors>({});
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState('');
+  const fieldRefs = useRef<Partial<Record<FieldName, HTMLInputElement | HTMLTextAreaElement | null>>>({});
 
   const isDelivery = fulfillment === 'delivery';
-  const totals = calcTotals(cart.subtotal, order, fulfillment);
-  const closedBlocked = !status.isOpen && !order.acceptWhenClosed;
-  const minOrderBlocked = totals.missingForMinOrder > 0;
-  const noWhatsApp = !contacts.whatsapp;
+  const { totals, status, canOrder, isPreorder, blockers } = useOrderState(fulfillment);
+  const closedBlocker = blockers.find((b) => b.kind === 'closed');
+  const otherBlockers = blockers.filter((b) => b.kind !== 'closed' && b.kind !== 'empty');
 
   const validate = (): Errors => {
     const next: Errors = {};
     if (details.name.trim().length < 2) next.name = 'Введите ваше имя';
-    if (isDelivery && details.address.trim().length < 5) next.address = 'Укажите адрес доставки';
+    const phoneDigits = normalizePhone(details.phone);
+    if (phoneDigits && (phoneDigits.length < 9 || phoneDigits.length > 15)) next.phone = 'Проверьте номер телефона';
+    if (isDelivery && details.address.trim().length < 5) next.address = 'Укажите адрес: улица и номер дома';
     return next;
   };
 
+  const setField = (key: FieldName, value: string) => {
+    update(key, value);
+    // Убираем ошибку, как только клиент начал исправлять поле
+    if (errors[key]) setErrors((prev) => ({ ...prev, [key]: undefined }));
+  };
+
   const requestLocation = () => {
-    if (!navigator.geolocation) {
-      setGeoError('Браузер не поддерживает геолокацию');
-      return;
-    }
     setLocating(true);
     setGeoError('');
     navigator.geolocation.getCurrentPosition(
@@ -59,20 +68,31 @@ export function CheckoutForm({ onSent }: CheckoutFormProps) {
         update('locationUrl', buildMapsUrl(pos.coords.latitude, pos.coords.longitude));
         setLocating(false);
       },
-      () => {
-        setGeoError('Не удалось определить местоположение. Разрешите доступ или введите адрес вручную.');
+      (err) => {
+        setGeoError(
+          err.code === err.PERMISSION_DENIED
+            ? 'Доступ к геолокации запрещён. Разрешите его в настройках браузера или просто укажите адрес.'
+            : 'Не удалось определить местоположение. Укажите адрес вручную.',
+        );
         setLocating(false);
       },
-      { enableHighAccuracy: true, timeout: 15_000 },
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000 },
     );
   };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (!canOrder) return;
+
     const nextErrors = validate();
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
-    if (closedBlocked || minOrderBlocked || noWhatsApp) return;
+    const firstInvalid = (['name', 'phone', 'address'] as FieldName[]).find((f) => nextErrors[f]);
+    if (firstInvalid) {
+      const el = fieldRefs.current[firstInvalid];
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el?.focus({ preventScroll: true });
+      return;
+    }
 
     const message = buildOrderMessage({
       restaurantName: info.name,
@@ -80,7 +100,7 @@ export function CheckoutForm({ onSent }: CheckoutFormProps) {
       fulfillment,
       customer: details,
       totals,
-      isPreorder: !status.isOpen,
+      isPreorder,
       lines: cart.lines.map((l) => ({
         name: l.product.name,
         variantName: l.variant?.name,
@@ -99,41 +119,64 @@ export function CheckoutForm({ onSent }: CheckoutFormProps) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
+      {/* Статус заведения — сверху, чтобы клиент не заполнял форму зря */}
+      {closedBlocker && (
+        <Notice tone="warning" icon={<Clock size={18} />}>
+          {closedBlocker.message} Корзина сохранится — оформите заказ, когда мы откроемся.
+        </Notice>
+      )}
+      {isPreorder && (
+        <Notice tone="info" icon={<Clock size={18} />}>
+          Сейчас мы закрыты ({status.label.toLowerCase()}). Заказ будет оформлен как <b>предзаказ</b>.
+        </Notice>
+      )}
+
       {order.deliveryEnabled && order.pickupEnabled && (
         <Segmented
           value={fulfillment}
           onChange={setFulfillment}
           options={[
-            { value: 'delivery', label: '🚚 Доставка', hint: order.deliveryTime || undefined },
-            { value: 'pickup', label: '🏃 Самовывоз', hint: info.address || undefined },
+            { value: 'delivery', label: 'Доставка', hint: order.deliveryTime || undefined },
+            { value: 'pickup', label: 'Заберу сам', hint: info.address || undefined },
           ]}
         />
+      )}
+      {!order.deliveryEnabled && order.pickupEnabled && info.address && (
+        <Notice tone="info">
+          Только самовывоз: <b>{info.address}</b>
+        </Notice>
       )}
 
       <div className="flex flex-col gap-4">
         <Input
+          ref={(el) => void (fieldRefs.current.name = el)}
           label="Ваше имя"
           required
           autoComplete="name"
+          enterKeyHint="next"
           placeholder="Например, Айбек"
           value={details.name}
           error={errors.name}
-          onChange={(e) => update('name', e.target.value)}
+          onChange={(e) => setField('name', e.target.value)}
         />
         <Input
+          ref={(el) => void (fieldRefs.current.phone = el)}
           label="Телефон"
           type="tel"
           inputMode="tel"
           autoComplete="tel"
-          placeholder="+996 ___ ___ ___"
+          enterKeyHint="next"
+          placeholder="+996 700 123 456"
           hint="Необязательно — мы ответим вам в WhatsApp"
           value={details.phone}
-          onChange={(e) => update('phone', e.target.value)}
+          error={errors.phone}
+          onChange={(e) => setField('phone', e.target.value)}
         />
 
         {isDelivery && (
           <div className="flex flex-col gap-2">
             <Textarea
+              ref={(el) => void (fieldRefs.current.address = el)}
               label="Адрес доставки"
               required
               rows={2}
@@ -141,30 +184,31 @@ export function CheckoutForm({ onSent }: CheckoutFormProps) {
               placeholder="Улица, дом, квартира, подъезд, этаж"
               value={details.address}
               error={errors.address}
-              onChange={(e) => update('address', e.target.value)}
+              onChange={(e) => setField('address', e.target.value)}
             />
-            {details.locationUrl ? (
-              <div className="flex items-center gap-2 rounded-xl bg-emerald-500/10 px-3 py-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
-                <LocateFixed size={16} />
-                Геолокация добавлена к заказу
+            {canUseGeolocation &&
+              (details.locationUrl ? (
+                <div className="flex items-center gap-2 rounded-xl bg-emerald-500/10 px-3 py-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                  <LocateFixed size={16} />
+                  Геолокация добавлена к заказу
+                  <button
+                    type="button"
+                    aria-label="Убрать геолокацию"
+                    className="ml-auto p-1 opacity-70 hover:opacity-100"
+                    onClick={() => update('locationUrl', '')}>
+                    <X size={16} />
+                  </button>
+                </div>
+              ) : (
                 <button
                   type="button"
-                  aria-label="Убрать геолокацию"
-                  className="ml-auto opacity-70 hover:opacity-100"
-                  onClick={() => update('locationUrl', '')}>
-                  <X size={16} />
+                  onClick={requestLocation}
+                  disabled={locating}
+                  className="inline-flex items-center gap-2 self-start rounded-full py-1 text-sm font-semibold text-brand-text transition hover:opacity-80 disabled:opacity-60">
+                  {locating ? <Loader2 size={16} className="animate-spin" /> : <LocateFixed size={16} />}
+                  {locating ? 'Определяем…' : 'Добавить мою геолокацию (для курьера)'}
                 </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={requestLocation}
-                disabled={locating}
-                className="inline-flex items-center gap-2 self-start rounded-full px-1 text-sm font-semibold text-brand transition hover:opacity-80 disabled:opacity-60">
-                {locating ? <Loader2 size={16} className="animate-spin" /> : <LocateFixed size={16} />}
-                {locating ? 'Определяем…' : 'Отправить мою геолокацию'}
-              </button>
-            )}
+              ))}
             {geoError && <p className="text-xs text-red-500">{geoError}</p>}
           </div>
         )}
@@ -178,46 +222,80 @@ export function CheckoutForm({ onSent }: CheckoutFormProps) {
         />
       </div>
 
-      <div className="rounded-3xl bg-surface-2/60 p-4">
+      <div className="rounded-[20px] bg-surface-2 p-4">
         <CartTotals totals={totals} currency={order.currency} showDelivery={isDelivery} />
       </div>
 
-      <div className="flex flex-col gap-2">
-        {closedBlocked && (
-          <p className="rounded-xl bg-amber-500/10 px-3 py-2 text-sm font-medium text-amber-700 dark:text-amber-400">
-            Сейчас мы закрыты. {status.label}.
-          </p>
-        )}
-        {!closedBlocked && !status.isOpen && (
-          <p className="rounded-xl bg-surface-2 px-3 py-2 text-sm text-muted">
-            Сейчас нерабочее время — заказ будет оформлен как предзаказ.
-          </p>
-        )}
-        {minOrderBlocked && (
-          <p className="rounded-xl bg-amber-500/10 px-3 py-2 text-sm font-medium text-amber-700 dark:text-amber-400">
-            Минимальная сумма заказа — {formatPrice(order.minOrder, order.currency)}. Добавьте ещё на{' '}
-            {formatPrice(totals.missingForMinOrder, order.currency)}.
-          </p>
-        )}
-        {noWhatsApp && (
-          <p className="rounded-xl bg-red-500/10 px-3 py-2 text-sm font-medium text-red-600">
-            Номер WhatsApp заведения не настроен.
-          </p>
-        )}
+      {otherBlockers.map((b) => (
+        <Notice key={b.kind} tone="warning">
+          {b.message}
+          {b.kind === 'minOrder' && (
+            <>
+              {' '}
+              <Link to="/" className="font-bold underline underline-offset-2">
+                Перейти в меню
+              </Link>
+            </>
+          )}
+        </Notice>
+      ))}
 
+      {/* Кнопка закреплена внизу экрана — не нужно листать до конца формы */}
+      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-4 -mb-4 flex flex-col gap-2 rounded-b-[24px] border-t border-line bg-surface px-4 pb-4 pt-3 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6 lg:bottom-0">
+        {blockers[0]?.kind === 'minOrder' ? (
+          <Link to="/" className={buttonClasses({ variant: 'secondary', size: 'lg', block: true })}>
+            {blockers[0].short}, вернуться в меню
+          </Link>
+        ) : (
         <Button
           type="submit"
-          variant="whatsapp"
+          variant={canOrder ? 'whatsapp' : 'secondary'}
           size="lg"
           block
-          disabled={closedBlocked || minOrderBlocked || noWhatsApp || cart.isEmpty}
-          icon={<WhatsAppIcon size={22} />}>
-          Заказать · {formatPrice(totals.total, order.currency)}
+          disabled={!canOrder}
+          className={canOrder ? 'justify-between!' : undefined}>
+          {canOrder ? (
+            <>
+              <span className="flex items-center gap-2.5">
+                <WhatsAppIcon size={22} />
+                {isPreorder ? 'Предзаказ' : 'Заказать'}
+              </span>
+              <span className="tabular-nums">{formatPrice(totals.total, order.currency)}</span>
+            </>
+          ) : (
+            blockers[0]?.short
+          )}
         </Button>
+        )}
         <p className="text-center text-xs text-muted">
-          Откроется WhatsApp с готовым текстом заказа — останется нажать «Отправить»
+          {canOrder
+            ? 'Откроется WhatsApp с готовым текстом — останется нажать «Отправить»'
+            : 'Заказ отправляется через WhatsApp'}
         </p>
       </div>
     </form>
+  );
+}
+
+function Notice({
+  tone,
+  icon,
+  children,
+}: {
+  tone: 'warning' | 'info';
+  icon?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      role={tone === 'warning' ? 'alert' : 'status'}
+      className={
+        tone === 'warning'
+          ? 'flex gap-2.5 rounded-[16px] bg-ink px-4 py-3 text-sm text-canvas'
+          : 'flex gap-2.5 rounded-[16px] bg-surface-2 px-4 py-3 text-sm text-ink/80'
+      }>
+      {icon && <span className="mt-0.5 shrink-0">{icon}</span>}
+      <p>{children}</p>
+    </div>
   );
 }

@@ -5,28 +5,36 @@
 
 /* ---------- Дизайн-токены ---------- */
 :root {
-  --brand: #f04e23; /* переопределяется из restaurant.json → info.brandColor */
-  --canvas: #faf7f2;
+  /* Фирменный цвет переопределяется из restaurant.json → info.brandColor.
+     --brand-ink (текст на фирменном цвете) вычисляется автоматически. */
+  --brand: #ffc21a;
+  --brand-ink: #15171c;
+
+  --canvas: #eef0f3;
   --surface: #ffffff;
-  --surface-2: #f3eee6;
-  --ink: #1c1917;
-  --muted: #78716c;
-  --line: #e9e3da;
+  --surface-2: #f4f5f7;
+  --ink: #15171c;
+  --muted: #6a707c;
+  --line: #e3e6eb;
   color-scheme: light;
 }
 
 .dark {
-  --canvas: #0e0c0b;
-  --surface: #191614;
-  --surface-2: #23201d;
-  --ink: #f5f2ee;
-  --muted: #a39d97;
-  --line: #2e2a26;
+  --canvas: #0f1114;
+  --surface: #181b20;
+  --surface-2: #21252b;
+  --ink: #f3f4f6;
+  --muted: #9ba1ac;
+  --line: #2a2f36;
   color-scheme: dark;
 }
 
 @theme inline {
   --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  /* Фирменный цвет для ТЕКСТА на светлом/тёмном фоне — смешан с цветом текста,
+     чтобы оставаться читаемым даже для светлых брендов (жёлтый, мятный) */
+  --color-brand-text: color-mix(in oklab, var(--brand) 52%, var(--ink));
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -34,29 +42,29 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
 
-  --font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Unbounded', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Onest', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Dela Gothic One', 'Onest', ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme {
-  --shadow-soft: 0 1px 2px rgb(28 25 23 / 0.04), 0 8px 24px -12px rgb(28 25 23 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(28 25 23 / 0.06), 0 18px 40px -16px rgb(28 25 23 / 0.25);
+  --shadow-float: 0 12px 32px -12px rgb(21 23 28 / 0.35);
+  --shadow-sheet: 0 -8px 40px -12px rgb(21 23 28 / 0.3);
 
-  --animate-fade-in: fade-in 0.2s ease-out;
-  --animate-slide-up: slide-up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
-  --animate-pop: pop 0.3s cubic-bezier(0.3, 1.5, 0.6, 1);
+  --animate-fade-in: fade-in 0.18s ease-out;
+  --animate-sheet-up: sheet-up 0.32s cubic-bezier(0.2, 0.9, 0.25, 1);
+  --animate-bump: bump 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
 
   @keyframes fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
   }
-  @keyframes slide-up {
-    from { opacity: 0; transform: translateY(24px); }
-    to { opacity: 1; transform: translateY(0); }
+  @keyframes sheet-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
   }
-  @keyframes pop {
+  @keyframes bump {
     0% { transform: scale(1); }
-    50% { transform: scale(1.18); }
+    40% { transform: scale(1.22); }
     100% { transform: scale(1); }
   }
 }
@@ -65,20 +73,29 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
-    scroll-padding-top: 8rem;
+    scroll-padding-top: 5rem;
+    /* Без «резинового» отскока страницы вбок и без жеста «назад» от горизонтальных лент */
+    overscroll-behavior-x: none;
+  }
+
+  /* Убирает задержку тапа и случайный зум двойным касанием на кнопках */
+  a, button, input, textarea, select, label, [role='button'] {
+    touch-action: manipulation;
   }
 
   body {
-    @apply bg-canvas text-ink font-sans antialiased;
+    @apply bg-canvas font-sans text-ink antialiased;
     min-height: 100dvh;
+    /* Приложение не выделяет текст случайными долгими тапами */
+    -webkit-touch-callout: none;
   }
 
   h1, h2, h3 {
-    @apply font-display tracking-tight;
+    @apply tracking-tight text-balance;
   }
 
   :focus-visible {
-    outline: 2px solid var(--brand);
+    outline: 2px solid var(--color-brand-text);
     outline-offset: 2px;
   }
 
@@ -96,8 +113,17 @@
   }
 }
 
+/* Отступ под нижнюю панель вкладок + «домашнюю полоску» iPhone */
 @utility pb-safe {
   padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
+}
+
+/* Афишные заголовки категорий */
+@utility poster {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
 }
 
 @media (prefers-reduced-motion: reduce) {

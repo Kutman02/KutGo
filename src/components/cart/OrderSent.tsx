@@ -1,5 +1,5 @@
-import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
 
 interface OrderSentProps {
   onNewOrder: () => void;
@@ -9,21 +9,20 @@ interface OrderSentProps {
 /** Экран после перехода в WhatsApp. */
 export function OrderSent({ onNewOrder, onBack }: OrderSentProps) {
   return (
-    <div className="mx-auto flex max-w-md flex-col items-center px-6 py-16 text-center">
-      <div className="mb-5 flex h-20 w-20 animate-pop items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600">
-        <CheckCircle2 size={40} />
+    <div className="mx-auto flex min-h-[70dvh] max-w-sm flex-col justify-center px-6 py-12">
+      <div className="mb-6 flex h-16 w-16 animate-bump items-center justify-center rounded-[20px] bg-[#25D366] text-[#0b2e17]">
+        <WhatsAppIcon size={32} />
       </div>
-      <h1 className="text-2xl font-semibold">Почти готово!</h1>
-      <p className="mt-3 text-muted">
-        Мы открыли WhatsApp с текстом заказа. Нажмите <b className="text-ink">«Отправить»</b> в чате — и мы сразу
-        возьмём заказ в работу.
+      <h1 className="poster text-4xl">Осталось нажать «Отправить»</h1>
+      <p className="mt-4 text-muted">
+        Мы открыли WhatsApp с готовым текстом заказа. Отправьте сообщение — и заведение возьмёт заказ в работу.
       </p>
-      <div className="mt-8 flex w-full flex-col gap-2">
+      <div className="mt-8 flex flex-col gap-2">
         <Button size="lg" block onClick={onNewOrder}>
-          Готово, очистить корзину
+          Отправил, очистить корзину
         </Button>
         <Button size="lg" block variant="ghost" onClick={onBack}>
-          Не отправилось? Вернуться к заказу
+          WhatsApp не открылся
         </Button>
       </div>
     </div>

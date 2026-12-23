@@ -42,12 +42,12 @@ export function ProductDialog({ product, fallbackEmoji, onClose }: ProductDialog
   return (
     <Dialog open onClose={onClose} title={product.name}>
       <div className="aspect-[4/3] w-full sm:aspect-[16/10]">
-        <SmartImage src={product.image} alt={product.name} fallback={fallbackEmoji} className="h-full w-full object-cover text-7xl" />
+        <SmartImage src={product.image} alt={product.name} fallback={fallbackEmoji} displayWidth={560} loading="eager" className="h-full w-full object-cover text-7xl" />
       </div>
 
       <div className="flex flex-col gap-5 p-5 sm:p-6">
         <div>
-          <h2 className="text-xl font-semibold sm:text-2xl">{product.name}</h2>
+          <h2 className="poster text-3xl">{product.name}</h2>
           {product.weight && <p className="mt-1 text-sm text-muted">{product.weight}</p>}
           {product.description && <p className="mt-3 leading-relaxed text-ink/80">{product.description}</p>}
         </div>
@@ -70,7 +70,7 @@ export function ProductDialog({ product, fallbackEmoji, onClose }: ProductDialog
           <>
             <QuantityStepper value={quantity} onChange={setQuantity} min={1} />
             <Button size="lg" block onClick={handleAdd}>
-              Добавить · {formatPrice(unitPrice * quantity, order.currency)}
+              Добавить за {formatPrice(unitPrice * quantity, order.currency)}
             </Button>
           </>
         ) : (

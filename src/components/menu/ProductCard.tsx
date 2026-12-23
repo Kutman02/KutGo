@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Plus } from 'lucide-react';
 import type { Product } from '@/types/restaurant';
 import { useCart } from '@/hooks/useCart';
@@ -14,7 +15,11 @@ interface ProductCardProps {
   onOpen: (product: Product) => void;
 }
 
-export function ProductCard({ product, fallbackEmoji, onOpen }: ProductCardProps) {
+/**
+ * Товар. На телефоне — строка списка (текст слева, фото справа),
+ * на широких экранах — плитка (фото сверху).
+ */
+export const ProductCard = memo(function ProductCard({ product, fallbackEmoji, onOpen }: ProductCardProps) {
   const { order } = useRestaurant();
   const cart = useCart();
   const hasVariants = product.variants.length > 0;
@@ -23,51 +28,23 @@ export function ProductCard({ product, fallbackEmoji, onOpen }: ProductCardProps
   const price = getMinPrice(product);
 
   return (
-    <article
-      className={cn(
-        'group relative flex cursor-pointer flex-col overflow-hidden rounded-3xl bg-surface p-2 shadow-soft ring-1 ring-line/60 transition',
-        'hover:-translate-y-0.5 hover:shadow-lift',
-        !product.available && 'opacity-60',
-      )}
-      onClick={() => onOpen(product)}>
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[18px]">
+    <article className="flex cursor-pointer items-start gap-4 py-4 sm:flex-col sm:gap-3 sm:py-0" onClick={() => onOpen(product)}>
+      <div className="relative order-last h-[104px] w-[104px] shrink-0 sm:order-first sm:aspect-[4/3] sm:h-auto sm:w-full">
         <SmartImage
           src={product.image}
           alt={product.name}
           fallback={fallbackEmoji}
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          displayWidth={240}
+          className={cn(
+            'absolute inset-0 h-full w-full rounded-[18px] object-cover text-4xl sm:rounded-[22px]',
+            !product.available && 'grayscale',
+          )}
         />
-        <div className="absolute left-2 top-2 flex gap-1">
-          {product.popular && product.available && (
-            <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-bold text-white">Хит</span>
-          )}
-          {!product.available && (
-            <span className="rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-bold text-white">Нет в наличии</span>
-          )}
-        </div>
-        {inCartCount > 0 && (
-          <span className="absolute right-2 top-2 flex h-7 min-w-7 animate-pop items-center justify-center rounded-full bg-ink px-2 text-xs font-bold text-canvas">
-            {inCartCount}
-          </span>
-        )}
-      </div>
 
-      <div className="flex flex-1 flex-col px-1.5 pb-1 pt-2.5 sm:px-2">
-        <h3 className="font-sans text-[15px] font-bold leading-snug sm:text-base">{product.name}</h3>
-        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted sm:text-[13px]">{product.description}</p>
-
-        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-          <div className="min-w-0 leading-tight">
-            <p className="text-[15px] font-extrabold sm:text-base">
-              {hasVariants && product.variants.length > 1 && <span className="text-xs font-semibold text-muted">от </span>}
-              {formatPrice(price, order.currency)}
-            </p>
-            {product.weight && <p className="text-[11px] text-muted">{product.weight}</p>}
-          </div>
-
-          {product.available &&
-            (simpleLine ? (
-              <QuantityStepper size="sm" value={simpleLine.quantity} onChange={(q) => cart.setQuantity(simpleLine.key, q)} />
+        {product.available && (
+          <div className="absolute -bottom-1.5 -right-1.5 sm:bottom-2.5 sm:right-2.5">
+            {simpleLine ? (
+              <QuantityStepper size="sm" tone="brand" value={simpleLine.quantity} onChange={(q) => cart.setQuantity(simpleLine.key, q)} />
             ) : (
               <button
                 type="button"
@@ -77,12 +54,29 @@ export function ProductCard({ product, fallbackEmoji, onOpen }: ProductCardProps
                   if (hasVariants) onOpen(product);
                   else cart.add(product.id, null);
                 }}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink transition group-hover:bg-brand group-hover:text-white active:scale-90 sm:h-10 sm:w-10">
-                <Plus size={19} strokeWidth={2.5} />
+                className="relative flex h-9 min-w-9 items-center justify-center rounded-full bg-brand px-2 text-sm font-extrabold text-brand-ink ring-4 ring-surface active:scale-90 sm:ring-0">
+                {inCartCount > 0 ? inCartCount : <Plus size={18} strokeWidth={3} />}
               </button>
-            ))}
-        </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="min-w-0 flex-1 sm:w-full">
+        <h3 className="text-base font-bold leading-snug">
+          {product.name}
+          {product.popular && product.available && (
+            <span className="ml-1.5 align-middle text-xs font-semibold text-brand-text">хит</span>
+          )}
+        </h3>
+        <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-muted">{product.description}</p>
+        <p className="mt-2 text-[15px] font-extrabold">
+          {hasVariants && product.variants.length > 1 && <span className="font-semibold text-muted">от </span>}
+          {formatPrice(price, order.currency)}
+          {product.weight && <span className="ml-2 text-xs font-medium text-muted">{product.weight}</span>}
+          {!product.available && <span className="ml-2 text-xs font-semibold text-red-500">нет в наличии</span>}
+        </p>
       </div>
     </article>
   );
-}
+});

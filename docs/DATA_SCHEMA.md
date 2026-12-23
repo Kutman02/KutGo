@@ -55,7 +55,7 @@ TypeScript-описание: `src/types/restaurant.ts`.
         { "id": "pepperoni-30", "name": "30 см", "price": 690 }
       ],
       "available": true,                   // false — «нет в наличии»
-      "popular": true                      // показывать в «Часто заказывают»
+      "popular": true                      // пометка «хит» у названия
     }
   ]
 }

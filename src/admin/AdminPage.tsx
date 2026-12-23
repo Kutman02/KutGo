@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Check, ExternalLink, Loader2, RotateCcw, Save } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { buttonClasses } from '@/components/ui/buttonStyles';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { useBrandTheme } from '@/hooks/useBrandTheme';
 import { cn } from '@/lib/cn';
@@ -59,16 +60,15 @@ export default function AdminPage() {
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
           <div className="min-w-0">
             <p className="truncate font-display text-base font-semibold">{admin.draft.info.name}</p>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-brand">Dev-админка</p>
+            <p className="text-xs font-semibold text-muted">Админка (режим разработки)</p>
           </div>
 
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             <SaveStatus dirty={admin.dirty} saving={admin.saving} savedAt={admin.savedAt} />
             <ThemeToggle />
-            <Link to="/" target="_blank" className="hidden sm:block">
-              <Button variant="ghost" size="sm" icon={<ExternalLink size={15} />} tabIndex={-1}>
-                Сайт
-              </Button>
+            <Link to="/" target="_blank" className={buttonClasses({ variant: 'ghost', size: 'sm', className: 'max-sm:hidden' })}>
+              <ExternalLink size={15} />
+              Сайт
             </Link>
             <Button variant="secondary" size="sm" icon={<RotateCcw size={15} />} disabled={!admin.dirty || admin.saving} onClick={admin.reset}>
               <span className="max-sm:hidden">Отменить</span>
@@ -94,9 +94,9 @@ export default function AdminPage() {
               onClick={() => setSectionId(id)}
               className={cn(
                 'flex h-11 shrink-0 items-center gap-2.5 rounded-xl px-3.5 text-sm font-semibold transition',
-                section.id === id ? 'bg-surface text-ink shadow-soft ring-1 ring-line/60' : 'text-muted hover:bg-surface-2 hover:text-ink',
+                section.id === id ? 'bg-surface text-ink' : 'text-muted hover:bg-surface-2 hover:text-ink',
               )}>
-              <Icon size={18} className={section.id === id ? 'text-brand' : ''} />
+              <Icon size={18} className={section.id === id ? 'text-brand-text' : ''} />
               {label}
             </button>
           ))}

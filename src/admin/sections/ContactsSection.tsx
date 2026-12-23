@@ -2,6 +2,7 @@ import { ExternalLink, Plus, Trash2 } from 'lucide-react';
 import type { AdminDraft } from '../useAdminDraft';
 import { Input } from '@/components/ui/Field';
 import { Button } from '@/components/ui/Button';
+import { buttonClasses } from '@/components/ui/buttonStyles';
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
 import { buildWhatsAppUrl, normalizePhone } from '@/services/whatsapp';
 import { createId } from '@/lib/id';
@@ -31,13 +32,13 @@ export function ContactsSection({ draft, update }: AdminDraft) {
             />
           </div>
           <a
-            href={wa ? buildWhatsAppUrl(wa, 'Тестовое сообщение с сайта ✅') : undefined}
+            href={wa.length >= 10 ? buildWhatsAppUrl(wa, 'Тестовое сообщение с сайта ✅') : undefined}
             target="_blank"
             rel="noreferrer"
-            className="sm:mt-7">
-            <Button variant="whatsapp" icon={<WhatsAppIcon size={18} />} disabled={wa.length < 10} tabIndex={-1}>
-              Проверить
-            </Button>
+            aria-disabled={wa.length < 10}
+            className={buttonClasses({ variant: 'whatsapp', className: 'sm:mt-7 aria-disabled:pointer-events-none aria-disabled:opacity-45' })}>
+            <WhatsAppIcon size={18} />
+            Проверить
           </a>
         </div>
       </AdminCard>

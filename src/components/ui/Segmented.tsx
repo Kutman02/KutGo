@@ -16,7 +16,7 @@ interface SegmentedProps<T extends string> {
 /** Переключатель-«таблетка» (варианты товара, способ получения). */
 export function Segmented<T extends string>({ value, options, onChange, className }: SegmentedProps<T>) {
   return (
-    <div role="radiogroup" className={cn('flex gap-1 rounded-2xl bg-surface-2 p-1', className)}>
+    <div role="radiogroup" className={cn('flex gap-1 rounded-[18px] bg-surface-2 p-1', className)}>
       {options.map((opt) => {
         const active = opt.value === value;
         return (
@@ -27,11 +27,11 @@ export function Segmented<T extends string>({ value, options, onChange, classNam
             aria-checked={active}
             onClick={() => onChange(opt.value)}
             className={cn(
-              'flex min-h-10 flex-1 flex-col items-center justify-center rounded-xl px-3 py-1.5 text-sm font-semibold transition',
-              active ? 'bg-surface text-ink shadow-soft' : 'text-muted hover:text-ink',
+              'flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-[14px] px-3 py-1.5 text-sm font-bold transition',
+              active ? 'bg-ink text-canvas' : 'text-muted hover:text-ink',
             )}>
             {opt.label}
-            {opt.hint && <span className="text-[11px] font-medium text-muted">{opt.hint}</span>}
+            {opt.hint && <span className="max-w-full truncate text-[11px] font-medium opacity-70">{opt.hint}</span>}
           </button>
         );
       })}

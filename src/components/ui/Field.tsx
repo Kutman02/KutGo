@@ -1,10 +1,10 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
+import { useId, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 const CONTROL =
-  'w-full rounded-2xl border border-line bg-surface px-4 text-[15px] text-ink placeholder:text-muted/70 ' +
-  'transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15 ' +
-  'aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-red-500/15';
+  'w-full rounded-[16px] border-0 bg-surface-2 px-4 text-[16px] text-ink placeholder:text-muted/80 ' +
+  'transition focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand ' +
+  'aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-500';
 
 interface FieldWrapperProps {
   id: string;
@@ -21,7 +21,7 @@ function FieldWrapper({ id, label, hint, error, required, children }: FieldWrapp
       {label && (
         <label htmlFor={id} className="text-sm font-semibold text-ink">
           {label}
-          {required && <span className="ml-0.5 text-brand">*</span>}
+          {required && <span className="ml-0.5 text-red-500">*</span>}
         </label>
       )}
       {children}
@@ -34,7 +34,7 @@ function FieldWrapper({ id, label, hint, error, required, children }: FieldWrapp
   );
 }
 
-interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+interface InputProps extends ComponentProps<'input'> {
   label?: string;
   hint?: ReactNode;
   error?: string;
@@ -56,7 +56,7 @@ export function Input({ label, hint, error, className, id, required, ...rest }: 
   );
 }
 
-interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+interface TextareaProps extends ComponentProps<'textarea'> {
   label?: string;
   hint?: ReactNode;
   error?: string;
