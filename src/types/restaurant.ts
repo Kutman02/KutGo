@@ -67,6 +67,31 @@ export interface OrderSettings {
   deliveryTime: string;
 }
 
+/**
+ * Юридические данные для политики конфиденциальности, условий заказа
+ * и согласия клиента. Заполняются в админке, раздел «Документы и согласие».
+ */
+export interface LegalSettings {
+  /** Кто продаёт и обрабатывает данные: «ИП Асанов А. А.» или «ОсОО „Пример“» */
+  operatorName: string;
+  /** ИНН */
+  taxId: string;
+  /** Юридический адрес */
+  legalAddress: string;
+  /** Email или телефон для обращений по персональным данным */
+  privacyContact: string;
+  /** Сколько заведение хранит переписку с заказом, например «12 месяцев» */
+  retentionPeriod: string;
+  /** Способы оплаты, например «наличными или переводом курьеру» */
+  paymentTerms: string;
+  /** Дополнительные условия заказа (свободный текст, абзацы через пустую строку) */
+  extraTerms: string;
+  /** Дата редакции документов, YYYY-MM-DD. Если её изменить, клиенты дадут согласие заново */
+  updatedAt: string;
+  /** Требовать отметку согласия перед отправкой заказа */
+  requireConsent: boolean;
+}
+
 export interface Category {
   id: string;
   name: string;
@@ -100,6 +125,7 @@ export interface RestaurantConfig {
   contacts: RestaurantContacts;
   hours: RestaurantHours;
   order: OrderSettings;
+  legal: LegalSettings;
   categories: Category[];
   products: Product[];
 }

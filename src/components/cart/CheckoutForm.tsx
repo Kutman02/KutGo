@@ -5,6 +5,7 @@ import { useCart } from '@/hooks/useCart';
 import { useRestaurant } from '@/hooks/useRestaurant';
 import { useCustomerDetails } from '@/hooks/useCustomerDetails';
 import { useOrderState } from '@/hooks/useOrderState';
+import { useConsent } from '@/hooks/useConsent';
 import type { FulfillmentType } from '@/services/pricing';
 import { buildMapsUrl, buildOrderMessage, buildWhatsAppUrl, normalizePhone } from '@/services/whatsapp';
 import { formatPrice } from '@/lib/format';
@@ -14,8 +15,9 @@ import { Input, Textarea } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
 import { CartTotals } from './CartTotals';
+import { ConsentCheckbox, ConsentNotice } from './ConsentCheckbox';
 
-type FieldName = 'name' | 'phone' | 'address';
+type FieldName = 'name' | 'phone' | 'address' | 'consent';
 type Errors = Partial<Record<FieldName, string>>;
 
 interface CheckoutFormProps {
@@ -33,12 +35,13 @@ export function CheckoutForm({ onSent }: CheckoutFormProps) {
   const { info, order, contacts } = useRestaurant();
   const cart = useCart();
   const { details, update } = useCustomerDetails();
+  const consent = useConsent();
 
   const [fulfillment, setFulfillment] = useState<FulfillmentType>(order.deliveryEnabled ? 'delivery' : 'pickup');
   const [errors, setErrors] = useState<Errors>({});
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState('');
-  const fieldRefs = useRef<Partial<Record<FieldName, HTMLInputElement | HTMLTextAreaElement | null>>>({});
+  const fieldRefs = useRef<Partial<Record<FieldName, HTMLElement | null>>>({});
 
   const isDelivery = fulfillment === 'delivery';
   const { totals, status, canOrder, isPreorder, blockers } = useOrderState(fulfillment);
@@ -51,10 +54,11 @@ export function CheckoutForm({ onSent }: CheckoutFormProps) {
     const phoneDigits = normalizePhone(details.phone);
     if (phoneDigits && (phoneDigits.length < 9 || phoneDigits.length > 15)) next.phone = 'Проверьте номер телефона';
     if (isDelivery && details.address.trim().length < 5) next.address = 'Укажите адрес: улица и номер дома';
+    if (consent.required && !consent.accepted) next.consent = 'Чтобы отправить заказ, отметьте согласие';
     return next;
   };
 
-  const setField = (key: FieldName, value: string) => {
+  const setField = (key: Exclude<FieldName, 'consent'>, value: string) => {
     update(key, value);
     // Убираем ошибку, как только клиент начал исправлять поле
     if (errors[key]) setErrors((prev) => ({ ...prev, [key]: undefined }));
@@ -86,7 +90,7 @@ export function CheckoutForm({ onSent }: CheckoutFormProps) {
 
     const nextErrors = validate();
     setErrors(nextErrors);
-    const firstInvalid = (['name', 'phone', 'address'] as FieldName[]).find((f) => nextErrors[f]);
+    const firstInvalid = (['name', 'phone', 'address', 'consent'] as FieldName[]).find((f) => nextErrors[f]);
     if (firstInvalid) {
       const el = fieldRefs.current[firstInvalid];
       el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -226,6 +230,18 @@ export function CheckoutForm({ onSent }: CheckoutFormProps) {
         <CartTotals totals={totals} currency={order.currency} showDelivery={isDelivery} />
       </div>
 
+      {consent.required && (
+        <ConsentCheckbox
+          ref={(el) => void (fieldRefs.current.consent = el)}
+          checked={consent.accepted}
+          error={errors.consent}
+          onChange={(value) => {
+            consent.setAccepted(value);
+            if (value && errors.consent) setErrors((prev) => ({ ...prev, consent: undefined }));
+          }}
+        />
+      )}
+
       {otherBlockers.map((b) => (
         <Notice key={b.kind} tone="warning">
           {b.message}
@@ -272,6 +288,7 @@ export function CheckoutForm({ onSent }: CheckoutFormProps) {
             ? 'Откроется WhatsApp с готовым текстом — останется нажать «Отправить»'
             : 'Заказ отправляется через WhatsApp'}
         </p>
+        {!consent.required && <ConsentNotice />}
       </div>
     </form>
   );

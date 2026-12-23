@@ -4,7 +4,10 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import MenuPage from '@/pages/MenuPage';
 import CartPage from '@/pages/CartPage';
 import InfoPage from '@/pages/InfoPage';
+import PrivacyPage from '@/pages/PrivacyPage';
+import TermsPage from '@/pages/TermsPage';
 import NotFoundPage from '@/pages/NotFoundPage';
+import { PRIVACY_PATH, TERMS_PATH } from '@/content/legal/paths';
 
 /**
  * Админка подключается ТОЛЬКО в режиме разработки (`npm run dev`).
@@ -20,6 +23,8 @@ export const router = createBrowserRouter([
       { path: '/', element: <MenuPage /> },
       { path: '/cart', element: <CartPage /> },
       { path: '/info', element: <InfoPage /> },
+      { path: PRIVACY_PATH, element: <PrivacyPage /> },
+      { path: TERMS_PATH, element: <TermsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

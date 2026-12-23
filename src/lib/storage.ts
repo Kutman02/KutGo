@@ -17,3 +17,14 @@ export function writeStorage<T>(key: string, value: T): void {
     /* хранилище недоступно — молча игнорируем */
   }
 }
+
+/** Удаляет все данные сайта с устройства (корзина, данные клиента, согласие, тема). */
+export function clearAllStorage(): void {
+  try {
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith(PREFIX))
+      .forEach((key) => localStorage.removeItem(key));
+  } catch {
+    /* хранилище недоступно — удалять нечего */
+  }
+}

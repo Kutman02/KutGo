@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Download, Upload } from 'lucide-react';
 import type { RestaurantConfig } from '@/types/restaurant';
+import { withLegalDefaults } from '@/services/legal';
 import type { AdminDraft } from '../useAdminDraft';
 import { Button } from '@/components/ui/Button';
 import { AdminCard } from '../components/AdminCard';
@@ -24,7 +25,7 @@ export function BackupSection({ draft, replace }: AdminDraft) {
     try {
       const data = JSON.parse(await file.text()) as RestaurantConfig;
       if (!data.info || !Array.isArray(data.products) || !Array.isArray(data.categories)) throw new Error();
-      replace(data);
+      replace(withLegalDefaults(data));
       setMessage('✅ Файл загружен в черновик. Проверьте данные и нажмите «Сохранить».');
     } catch {
       setMessage('❌ Не удалось прочитать файл — это не похоже на экспорт KutGo.');

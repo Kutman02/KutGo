@@ -5,8 +5,9 @@
  */
 import rawData from '@/data/restaurant.json';
 import type { Category, Product, ProductVariant, RestaurantConfig } from '@/types/restaurant';
+import { withLegalDefaults } from './legal';
 
-export const restaurant = rawData as RestaurantConfig;
+export const restaurant = withLegalDefaults(rawData as RestaurantConfig);
 
 /** Цена товара с учётом выбранного варианта. */
 export function getProductPrice(product: Product, variantId?: string | null): number {

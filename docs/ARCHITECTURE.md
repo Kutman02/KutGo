@@ -46,6 +46,7 @@
    │  ├─ schedule.ts         открыто или закрыто, часовые пояса
    │  ├─ pricing.ts          итоги корзины, доставка, минимальный заказ
    │  ├─ orderRules.ts       можно ли заказать сейчас, что мешает, предзаказ
+   │  ├─ legal.ts            реквизиты продавца, значения по умолчанию для документов
    │  └─ whatsapp.ts         текст заказа и ссылка wa.me
    ├─ store/                 Redux: только корзина
    │  ├─ cartSlice.ts
@@ -60,16 +61,24 @@
    │  ├─ useMenuNavigation.ts   поиск, активная категория, переход к разделу
    │  ├─ useScrollSpy.ts     какая категория сейчас на экране
    │  ├─ useMediaQuery.ts    телефон или ПК
+   │  ├─ useConsent.ts       согласие клиента (с учётом даты редакции)
    │  └─ useTheme.ts  useBrandTheme.ts   тема и фирменный цвет
+   ├─ content/legal/         Тексты документов, собираются из данных заведения
+   │  ├─ privacyPolicy.ts    политика конфиденциальности
+   │  ├─ terms.ts            условия заказа
+   │  ├─ paths.ts            адреса /privacy и /terms
+   │  └─ types.ts
    ├─ components/
    │  ├─ ui/                 Базовый UI-кит: Button, Field, Dialog, QuantityStepper…
    │  ├─ icons/              Иконки, которых нет в lucide
    │  ├─ layout/             Оболочка приложения: AppLayout, Sidebar (ПК), TabBar (телефон),
    │  │                      ScreenHeader, MobileCartBar, StoreStatusBanner…
    │  ├─ menu/               Шапка заведения, поиск и категории, товар, окно товара
-   │  └─ cart/               Строка корзины, итоги, форма заказа, панель заказа (ПК), экран «Осталось нажать»
+   │  ├─ cart/               Строка корзины, итоги, форма заказа, галочка согласия, панель заказа (ПК), экран «Осталось нажать»
+   │  └─ legal/              Вывод документа, ссылки на документы
    ├─ pages/                 Страницы — только компоновка компонентов
    │  ├─ MenuPage.tsx  CartPage.tsx  InfoPage.tsx  NotFoundPage.tsx
+   │  └─ PrivacyPage.tsx  TermsPage.tsx
    ├─ admin/                 ★ Dev-админка (в production не попадает)
    │  ├─ AdminPage.tsx       Каркас: верхняя панель, навигация, сохранение
    │  ├─ useAdminDraft.ts    Черновик, отслеживание изменений, сохранение
@@ -124,4 +133,5 @@ admin → (может использовать всё выше)       сайт �
 
 - **Новое поле у заведения или товара**: добавьте его в `types/restaurant.ts` и в `restaurant.json`, затем в нужный раздел `admin/sections/*` и в компонент сайта.
 - **Новый раздел админки**: создайте компонент в `admin/sections/` и допишите его в `admin/sections/index.ts`.
+- **Изменилась работа с данными** (аналитика, свой сервер, онлайн-оплата): обновите тексты в `content/legal/` и дату редакции в админке.
 - **Новая страница**: создайте `pages/XxxPage.tsx` и добавьте маршрут в `app/router.tsx`.

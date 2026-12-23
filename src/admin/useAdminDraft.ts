@@ -4,6 +4,7 @@
  *   update((d) => { d.info.name = 'Новое имя'; })
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { withLegalDefaults } from '@/services/legal';
 import { createNextState } from '@reduxjs/toolkit';
 import type { RestaurantConfig } from '@/types/restaurant';
 import { loadRestaurant, saveRestaurant } from './api';
@@ -22,7 +23,9 @@ export function useAdminDraft() {
 
   useEffect(() => {
     loadRestaurant()
-      .then((data) => {
+      .then((raw) => {
+        // Старые файлы могут не содержать новых разделов — дополняем значениями по умолчанию
+        const data = withLegalDefaults(raw);
         setOriginal(data);
         setDraft(data);
       })

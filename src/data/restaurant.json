@@ -74,6 +74,17 @@
     "acceptWhenClosed": true,
     "deliveryTime": "40–60 мин"
   },
+  "legal": {
+    "operatorName": "",
+    "taxId": "",
+    "legalAddress": "",
+    "privacyContact": "",
+    "retentionPeriod": "",
+    "paymentTerms": "",
+    "extraTerms": "",
+    "updatedAt": "2026-12-24",
+    "requireConsent": true
+  },
   "categories": [
     {
       "id": "pizza",

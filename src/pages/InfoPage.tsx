@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { ChevronRight, Globe, Instagram, Link2, MapPin, Phone } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ChevronRight, FileText, Globe, Instagram, Link2, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { useRestaurant } from '@/hooks/useRestaurant';
 import { DAY_LABELS, DAY_ORDER, formatDaySchedule, getTodayKey } from '@/services/schedule';
 import { buildWhatsAppUrl } from '@/services/whatsapp';
@@ -10,6 +11,7 @@ import { OpenStatusBadge } from '@/components/layout/OpenStatusBadge';
 import { DeliveryFacts } from '@/components/layout/DeliveryFacts';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
+import { PRIVACY_PATH, TERMS_PATH } from '@/content/legal/paths';
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -37,8 +39,21 @@ function LinkRow({ href, icon, label, value }: { href: string; icon: ReactNode; 
   );
 }
 
+function DocRow({ to, icon, label }: { to: string; icon: ReactNode; label: string }) {
+  return (
+    <Link to={to} className="flex items-center gap-3 border-b border-line px-4 py-3 transition last:border-0 hover:bg-surface-2">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-surface-2">{icon}</span>
+      <span className="min-w-0 flex-1 text-[15px] font-bold">{label}</span>
+      <ChevronRight size={18} className="text-muted" />
+    </Link>
+  );
+}
+
 export default function InfoPage() {
-  const { info, contacts, hours } = useRestaurant();
+  const { info, contacts, hours, legal } = useRestaurant();
+  const requisites = [legal.operatorName, legal.taxId && `ИНН ${legal.taxId}`, legal.legalAddress]
+    .map((s) => s.trim())
+    .filter(Boolean);
   const today = getTodayKey(hours);
   const scheduleByDay = new Map(hours.schedule.map((d) => [d.day, d]));
   const prettyUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
@@ -118,6 +133,16 @@ export default function InfoPage() {
             })}
           </ul>
         </Group>
+
+        <Group title="Документы">
+          <DocRow to={TERMS_PATH} icon={<FileText size={19} />} label="Условия заказа" />
+          <DocRow to={PRIVACY_PATH} icon={<ShieldCheck size={19} />} label="Политика конфиденциальности" />
+        </Group>
+        {requisites.length > 0 && (
+          <Group title="Продавец">
+            <p className="px-4 py-3 text-[15px] leading-relaxed">{requisites.join(', ')}</p>
+          </Group>
+        )}
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import { useScrollSpy } from '@/hooks/useScrollSpy';
 import { useMenuNavigation } from '@/hooks/useMenuNavigation';
 import { groupMenu } from '@/services/restaurant';
 import { cn } from '@/lib/cn';
+import { LegalLinks } from '@/components/legal/LegalLinks';
 import { sectionId } from '@/components/menu/sectionId';
 import { VenueIdentity } from './VenueIdentity';
 import { DeliveryFacts } from './DeliveryFacts';
@@ -78,6 +79,7 @@ export function Sidebar() {
         </NavLink>
       </nav>
 
+      <LegalLinks className="px-5 pb-3" />
       <div className="flex items-center gap-2 border-t border-line px-4 py-3">
         <ThemeToggle />
         {import.meta.env.DEV && (

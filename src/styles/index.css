@@ -42,8 +42,8 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
 
-  --font-sans: 'Onest', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Dela Gothic One', 'Onest', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Onest Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Dela Gothic One', 'Onest Variable', ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme {
