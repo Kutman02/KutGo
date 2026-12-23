@@ -39,25 +39,35 @@
    │  ├─ cn.ts               склейка классов
    │  ├─ format.ts           форматирование цен, плюрализация
    │  ├─ id.ts               генерация id, транслитерация
+   │  ├─ image.ts            ссылки на фото нужного размера (Unsplash)
    │  └─ storage.ts          безопасный localStorage
    ├─ services/              Бизнес-логика (чистые функции, легко тестировать)
    │  ├─ restaurant.ts       доступ к данным, цены, группировка меню
    │  ├─ schedule.ts         открыто или закрыто, часовые пояса
    │  ├─ pricing.ts          итоги корзины, доставка, минимальный заказ
+   │  ├─ orderRules.ts       можно ли заказать сейчас, что мешает, предзаказ
    │  └─ whatsapp.ts         текст заказа и ссылка wa.me
    ├─ store/                 Redux: только корзина
    │  ├─ cartSlice.ts
    │  ├─ hooks.ts
    │  └─ index.ts            + сохранение корзины в localStorage
    ├─ hooks/                 React-хуки — мост между services/store и UI
-   │  ├─ useRestaurant.ts    useCart.ts  useTheme.ts  useOpenStatus.ts
-   │  └─ useBrandTheme.ts    useCustomerDetails.ts  useScrollSpy.ts
+   │  ├─ useRestaurant.ts    данные заведения
+   │  ├─ useCart.ts          корзина с актуальными ценами
+   │  ├─ useOpenStatus.ts    открыто/закрыто, обновляется раз в минуту
+   │  ├─ useOrderState.ts    итоги + правила заказа для формы
+   │  ├─ useCustomerDetails.ts  имя, телефон, адрес клиента (localStorage)
+   │  ├─ useMenuNavigation.ts   поиск, активная категория, переход к разделу
+   │  ├─ useScrollSpy.ts     какая категория сейчас на экране
+   │  ├─ useMediaQuery.ts    телефон или ПК
+   │  └─ useTheme.ts  useBrandTheme.ts   тема и фирменный цвет
    ├─ components/
    │  ├─ ui/                 Базовый UI-кит: Button, Field, Dialog, QuantityStepper…
    │  ├─ icons/              Иконки, которых нет в lucide
-   │  ├─ layout/             Оболочка приложения: Sidebar, TabBar, ScreenHeader
+   │  ├─ layout/             Оболочка приложения: AppLayout, Sidebar (ПК), TabBar (телефон),
+   │  │                      ScreenHeader, MobileCartBar, StoreStatusBanner…
    │  ├─ menu/               Шапка заведения, поиск и категории, товар, окно товара
-   │  └─ cart/               Строка корзины, итоги, форма заказа
+   │  └─ cart/               Строка корзины, итоги, форма заказа, панель заказа (ПК), экран «Осталось нажать»
    ├─ pages/                 Страницы — только компоновка компонентов
    │  ├─ MenuPage.tsx  CartPage.tsx  InfoPage.tsx  NotFoundPage.tsx
    ├─ admin/                 ★ Dev-админка (в production не попадает)
@@ -107,6 +117,8 @@ admin → (может использовать всё выше)       сайт �
 Тёмная тема включается классом `.dark` на `<html>`: переопределяются только переменные, компоненты не меняются.
 
 Шрифты: **Onest** для интерфейса и **Dela Gothic One** (утилита `poster`) только для крупных названий категорий и заголовков-«афиш».
+
+Подробнее о дизайне и правилах производительности: [DESIGN.md](DESIGN.md).
 
 ## Как расширять
 
