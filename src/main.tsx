@@ -1,16 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import './index.css';
-import App from './App'; // если у тебя TypeScript, должно быть .tsx, не .jsx
+import App from '@/app/App';
+import '@/styles/index.css';
 
 const container = document.getElementById('root');
+if (!container) throw new Error('Элемент #root не найден в index.html');
 
-if (container) {
-  createRoot(container).render(
-    <StrictMode>
-      <App />
-    </StrictMode>,
-  );
-} else {
-  throw new Error('Элемент #root не найден в HTML');
-}
+createRoot(container).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

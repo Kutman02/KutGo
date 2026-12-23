@@ -1,0 +1,371 @@
+{
+  "info": {
+    "name": "KutGo",
+    "tagline": "Горячая еда с доставкой по городу",
+    "description": "Готовим пиццу, шаурму и десерты из свежих продуктов каждый день. Закажите онлайн — заказ уйдёт нам в WhatsApp, и мы сразу перезвоним для подтверждения.",
+    "logo": "/images/logo.png",
+    "coverImage": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=75&auto=format&fit=crop",
+    "city": "Бишкек",
+    "address": "ул. Киевская, 95",
+    "brandColor": "#f04e23"
+  },
+  "contacts": {
+    "whatsapp": "996774522640",
+    "phone": "+996 774 522 640",
+    "mapUrl": "https://2gis.kg/bishkek",
+    "instagram": "https://instagram.com/",
+    "website": "",
+    "links": []
+  },
+  "hours": {
+    "timezone": "Asia/Bishkek",
+    "schedule": [
+      {
+        "day": "mon",
+        "closed": false,
+        "open": "10:00",
+        "close": "23:00"
+      },
+      {
+        "day": "tue",
+        "closed": false,
+        "open": "10:00",
+        "close": "23:00"
+      },
+      {
+        "day": "wed",
+        "closed": false,
+        "open": "10:00",
+        "close": "23:00"
+      },
+      {
+        "day": "thu",
+        "closed": false,
+        "open": "10:00",
+        "close": "23:00"
+      },
+      {
+        "day": "fri",
+        "closed": false,
+        "open": "10:00",
+        "close": "02:00"
+      },
+      {
+        "day": "sat",
+        "closed": false,
+        "open": "10:00",
+        "close": "02:00"
+      },
+      {
+        "day": "sun",
+        "closed": false,
+        "open": "10:00",
+        "close": "23:00"
+      }
+    ]
+  },
+  "order": {
+    "currency": "сом",
+    "deliveryEnabled": true,
+    "pickupEnabled": true,
+    "deliveryFee": 150,
+    "freeDeliveryFrom": 1500,
+    "minOrder": 500,
+    "acceptWhenClosed": false,
+    "deliveryTime": "40–60 мин"
+  },
+  "categories": [
+    {
+      "id": "pizza",
+      "name": "Пицца",
+      "emoji": "🍕"
+    },
+    {
+      "id": "shawarma",
+      "name": "Шаурма",
+      "emoji": "🌯"
+    },
+    {
+      "id": "burgers",
+      "name": "Бургеры",
+      "emoji": "🍔"
+    },
+    {
+      "id": "drinks",
+      "name": "Напитки",
+      "emoji": "🥤"
+    },
+    {
+      "id": "desserts",
+      "name": "Десерты",
+      "emoji": "🍰"
+    }
+  ],
+  "products": [
+    {
+      "id": "pepperoni",
+      "categoryId": "pizza",
+      "name": "Пепперони",
+      "description": "Пикантная пепперони, моцарелла, фирменный томатный соус",
+      "price": 520,
+      "image": "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=800&q=75&auto=format&fit=crop",
+      "weight": "",
+      "variants": [
+        {
+          "id": "pepperoni-26",
+          "name": "26 см",
+          "price": 520
+        },
+        {
+          "id": "pepperoni-30",
+          "name": "30 см",
+          "price": 690
+        },
+        {
+          "id": "pepperoni-40",
+          "name": "40 см",
+          "price": 890
+        }
+      ],
+      "available": true,
+      "popular": true
+    },
+    {
+      "id": "margherita",
+      "categoryId": "pizza",
+      "name": "Маргарита",
+      "description": "Моцарелла, томаты, базилик, томатный соус",
+      "price": 450,
+      "image": "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=800&q=75&auto=format&fit=crop",
+      "weight": "",
+      "variants": [
+        {
+          "id": "margherita-26",
+          "name": "26 см",
+          "price": 450
+        },
+        {
+          "id": "margherita-30",
+          "name": "30 см",
+          "price": 590
+        },
+        {
+          "id": "margherita-40",
+          "name": "40 см",
+          "price": 790
+        }
+      ],
+      "available": true,
+      "popular": false
+    },
+    {
+      "id": "four-cheese",
+      "categoryId": "pizza",
+      "name": "Четыре сыра",
+      "description": "Моцарелла, чеддер, пармезан, дор блю, сливочный соус",
+      "price": 580,
+      "image": "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&q=75&auto=format&fit=crop",
+      "weight": "",
+      "variants": [
+        {
+          "id": "four-cheese-26",
+          "name": "26 см",
+          "price": 580
+        },
+        {
+          "id": "four-cheese-30",
+          "name": "30 см",
+          "price": 750
+        },
+        {
+          "id": "four-cheese-40",
+          "name": "40 см",
+          "price": 960
+        }
+      ],
+      "available": true,
+      "popular": false
+    },
+    {
+      "id": "bbq-chicken",
+      "categoryId": "pizza",
+      "name": "Цыплёнок барбекю",
+      "description": "Курица, бекон, красный лук, моцарелла, соус барбекю",
+      "price": 560,
+      "image": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=75&auto=format&fit=crop",
+      "weight": "",
+      "variants": [
+        {
+          "id": "bbq-chicken-26",
+          "name": "26 см",
+          "price": 560
+        },
+        {
+          "id": "bbq-chicken-30",
+          "name": "30 см",
+          "price": 720
+        },
+        {
+          "id": "bbq-chicken-40",
+          "name": "40 см",
+          "price": 920
+        }
+      ],
+      "available": true,
+      "popular": true
+    },
+    {
+      "id": "shawarma-chicken",
+      "categoryId": "shawarma",
+      "name": "Шаурма с курицей",
+      "description": "Курица гриль, свежие овощи, маринованные огурцы, чесночный соус в лаваше",
+      "price": 290,
+      "image": "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=800&q=75&auto=format&fit=crop",
+      "weight": "350 г",
+      "variants": [
+        {
+          "id": "sc-m",
+          "name": "Стандарт",
+          "price": 290
+        },
+        {
+          "id": "sc-l",
+          "name": "Большая",
+          "price": 370
+        }
+      ],
+      "available": true,
+      "popular": true
+    },
+    {
+      "id": "shawarma-beef",
+      "categoryId": "shawarma",
+      "name": "Шаурма с говядиной",
+      "description": "Говядина, картофель фри, овощи, острый соус",
+      "price": 350,
+      "image": "https://images.unsplash.com/photo-1561651823-34feb02250e4?w=800&q=75&auto=format&fit=crop",
+      "weight": "380 г",
+      "variants": [
+        {
+          "id": "sb-m",
+          "name": "Стандарт",
+          "price": 350
+        },
+        {
+          "id": "sb-l",
+          "name": "Большая",
+          "price": 430
+        }
+      ],
+      "available": true,
+      "popular": false
+    },
+    {
+      "id": "burger-classic",
+      "categoryId": "burgers",
+      "name": "Классический бургер",
+      "description": "Говяжья котлета, чеддер, томаты, салат, фирменный соус",
+      "price": 390,
+      "image": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&q=75&auto=format&fit=crop",
+      "weight": "320 г",
+      "variants": [],
+      "available": true,
+      "popular": true
+    },
+    {
+      "id": "burger-double",
+      "categoryId": "burgers",
+      "name": "Двойной чизбургер",
+      "description": "Две говяжьи котлеты, двойной чеддер, маринованный огурец, лук",
+      "price": 520,
+      "image": "https://images.unsplash.com/photo-1550547660-d9450f859349?w=800&q=75&auto=format&fit=crop",
+      "weight": "420 г",
+      "variants": [],
+      "available": true,
+      "popular": false
+    },
+    {
+      "id": "lemonade",
+      "categoryId": "drinks",
+      "name": "Лимонад домашний",
+      "description": "Лимон, мята, тростниковый сахар",
+      "price": 150,
+      "image": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=800&q=75&auto=format&fit=crop",
+      "weight": "",
+      "variants": [
+        {
+          "id": "lem-05",
+          "name": "0,5 л",
+          "price": 150
+        },
+        {
+          "id": "lem-1",
+          "name": "1 л",
+          "price": 250
+        }
+      ],
+      "available": true,
+      "popular": false
+    },
+    {
+      "id": "cola",
+      "categoryId": "drinks",
+      "name": "Coca-Cola",
+      "description": "Охлаждённая",
+      "price": 90,
+      "image": "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=800&q=75&auto=format&fit=crop",
+      "weight": "0,5 л",
+      "variants": [],
+      "available": true,
+      "popular": false
+    },
+    {
+      "id": "coffee",
+      "categoryId": "drinks",
+      "name": "Капучино",
+      "description": "Двойной эспрессо и молочная пенка",
+      "price": 180,
+      "image": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=75&auto=format&fit=crop",
+      "weight": "300 мл",
+      "variants": [],
+      "available": true,
+      "popular": false
+    },
+    {
+      "id": "chocolate-cake",
+      "categoryId": "desserts",
+      "name": "Шоколадный торт",
+      "description": "Влажный бисквит с шоколадным ганашем",
+      "price": 250,
+      "image": "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800&q=75&auto=format&fit=crop",
+      "weight": "150 г",
+      "variants": [],
+      "available": true,
+      "popular": true
+    },
+    {
+      "id": "cheesecake",
+      "categoryId": "desserts",
+      "name": "Чизкейк Нью-Йорк",
+      "description": "Классический сливочный чизкейк",
+      "price": 270,
+      "image": "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=800&q=75&auto=format&fit=crop",
+      "weight": "140 г",
+      "variants": [],
+      "available": true,
+      "popular": false
+    },
+    {
+      "id": "donut",
+      "categoryId": "desserts",
+      "name": "Пончик",
+      "description": "Глазированный пончик с посыпкой",
+      "price": 110,
+      "image": "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=800&q=75&auto=format&fit=crop",
+      "weight": "80 г",
+      "variants": [],
+      "available": true,
+      "popular": false
+    }
+  ]
+}

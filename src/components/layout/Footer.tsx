@@ -1,95 +1,47 @@
-import { FaFacebookF, FaInstagram, FaYoutube, FaLinkedinIn } from 'react-icons/fa';
-import { Link } from 'react-router-dom';
-export default function Footer() {
+import type { ReactNode } from 'react';
+import { Instagram, Globe, MapPin, Phone } from 'lucide-react';
+import { useRestaurant } from '@/hooks/useRestaurant';
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
+import { buildWhatsAppUrl } from '@/services/whatsapp';
+
+export function Footer() {
+  const { info, contacts } = useRestaurant();
+  const year = new Date().getFullYear();
+
+  const links = [
+    contacts.whatsapp && { href: buildWhatsAppUrl(contacts.whatsapp, ''), label: 'WhatsApp', icon: <WhatsAppIcon size={16} /> },
+    contacts.phone && { href: `tel:${contacts.phone.replace(/[^\d+]/g, '')}`, label: contacts.phone, icon: <Phone size={16} /> },
+    contacts.instagram && { href: contacts.instagram, label: 'Instagram', icon: <Instagram size={16} /> },
+    contacts.mapUrl && { href: contacts.mapUrl, label: 'На карте', icon: <MapPin size={16} /> },
+    contacts.website && { href: contacts.website, label: 'Сайт', icon: <Globe size={16} /> },
+  ].filter(Boolean) as { href: string; label: string; icon: ReactNode }[];
+
   return (
-    <footer className="bg-white/70 dark:bg-zinc-950/70 backdrop-blur-xl text-zinc-800 dark:text-zinc-200 py-10 mt-10 border-t border-zinc-200/70 dark:border-zinc-800">
-      <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between gap-10">
-        {/* Блок 1: Логотип и соцсети */}
-        <div className="flex flex-col gap-4">
-          <h2 className="text-2xl font-extrabold tracking-tight">KutGo</h2>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-xs">
-            Закажи еду просто и быстро. Мы доставим её прямо к твоей двери.
+    <footer className="mt-16 border-t border-line bg-surface pb-28 pt-10 md:pb-10">
+      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+        <div>
+          <p className="font-display text-lg font-semibold">{info.name}</p>
+          <p className="mt-1 text-sm text-muted">
+            {[info.city, info.address].filter(Boolean).join(', ')}
           </p>
-          <div className="flex gap-4 mt-2">
-            <a href="#" aria-label="Facebook" className="hover:text-blue-500">
-              <FaFacebookF size={20} />
-            </a>
-            <a href="#" aria-label="Instagram" className="hover:text-pink-400">
-              <FaInstagram size={20} />
-            </a>
-            <a href="#" aria-label="YouTube" className="hover:text-red-500">
-              <FaYoutube size={20} />
-            </a>
-            <a href="#" aria-label="LinkedIn" className="hover:text-blue-400">
-              <FaLinkedinIn size={20} />
-            </a>
-          </div>
         </div>
-
-        {/* Блок 2: Ссылки */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-8 text-sm">
-          <div>
-            <p className="font-semibold mb-2">Каталог</p>
-            <ul className="space-y-1 text-zinc-500 dark:text-zinc-400">
-              <li>
-                <a href="#" className="hover:text-white">
-                  Новинки
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-white">
-                  Популярные
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-white">
-                  Акции
-                </a>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <p className="font-semibold mb-2">Сервис</p>
-            <ul className="space-y-1 text-zinc-500 dark:text-zinc-400">
-              <li>
-                <Link to="/faq" className="hover:text-white">
-                  FAQ
-                </Link>
-              </li>
-              <li>
-                <Link to="/help" className="hover:text-white">
-                  Поддержка
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <p className="font-semibold mb-2">О нас</p>
-            <ul className="space-y-1 text-zinc-500 dark:text-zinc-400">
-              <li>
-                <a href="#" className="hover:text-white">
-                  О проекте
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-white">
-                  Блог
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-white">
-                  Партнёрство
-                </a>
-              </li>
-            </ul>
-          </div>
+        <div className="flex flex-wrap gap-2">
+          {links.map((l) => (
+            <a
+              key={l.label}
+              href={l.href}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-surface-2 px-3.5 py-2 text-sm font-semibold transition hover:bg-line">
+              {l.icon}
+              {l.label}
+            </a>
+          ))}
         </div>
       </div>
-
-      {/* Нижний блок */}
-      <div className="mt-10 border-t border-zinc-200 dark:border-zinc-800 pt-4 text-center text-sm text-zinc-500 dark:text-zinc-400">
-        © 2025 KutGo. Все права защищены.
-      </div>
+      <p className="mx-auto mt-8 max-w-7xl px-4 text-xs text-muted sm:px-6 lg:px-8">
+        © {year} {info.name}. Заказы принимаются через WhatsApp.
+      </p>
     </footer>
   );
 }
